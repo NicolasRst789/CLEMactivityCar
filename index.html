@@ -1,0 +1,1489 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CLEM — Détailing Automobile</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  /* ───── print rules ───── */
+  @page { size: A4; margin: 12mm; }
+  @media print {
+    *, *::before, *::after {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+      animation: none !important;
+      transition: none !important;
+    }
+    html, body { background: #0a0a0a !important; }
+    body::before { display: none !important; }
+    nav.top { display: none !important; }
+    .toast, .twk-panel, .twk-fab { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    section, header.hero, footer { padding: 28px 0 !important; }
+    .hero { min-height: auto !important; padding-top: 30px !important; padding-bottom: 30px !important; break-after: page; }
+    .ticker { display: none !important; }
+    #about { break-after: page; }
+    #values { break-before: page; break-after: page; }
+    #services { break-before: page; break-after: page; }
+    .gallery-break { break-before: page; break-after: page; height: 70vh !important; min-height: 480px !important; }
+    #pricing { break-before: page; break-after: page; }
+    #contact { break-before: page; break-after: page; }
+    footer { break-before: page; }
+    section, .hero, .gallery-break, footer { break-inside: avoid; }
+    .price-card, .value-cell, .service-row, .about-vis, .offer-card { break-inside: avoid !important; }
+    .pricing-grid { grid-template-columns: 1fr 1fr !important; }
+    .values-grid { grid-template-columns: 1fr 1fr !important; }
+    .footer-grid { grid-template-columns: 1fr 1fr !important; }
+    .hero-foot { grid-template-columns: 1fr 1fr !important; }
+    .footer-mega { font-size: 120px !important; }
+    h1.display { font-size: 96px !important; }
+    .section-head h2 { font-size: 56px !important; }
+    .gallery-break h2.bigline { font-size: 80px !important; }
+    a { text-decoration: none !important; color: inherit !important; }
+    .cta-primary, .cta-ghost, .nav-cta, .pick, button.pick { display: none !important; }
+    form.book .submit-row { display: none !important; }
+    form.book input, form.book select, form.book textarea { color: var(--ivory) !important; }
+  }
+
+  :root {
+    --ink:#0a0a0a;
+    --night:#0b1a2e;
+    --night-2:#0f223d;
+    --steel:#3a5a86;
+    --ivory:#f5f4f0;
+    --paper:#fafaf7;
+    --line:rgba(245,244,240,.14);
+    --line-dark:rgba(10,10,10,.12);
+    --mute:rgba(245,244,240,.62);
+    --mute-dark:rgba(10,10,10,.55);
+    --display: 'Instrument Serif', 'Cormorant Garamond', serif;
+    --sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--ink);
+    color:var(--ivory);
+    font-family:var(--sans);
+    font-weight:400;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  button{font:inherit;cursor:pointer}
+
+  /* ───── grain + noise overlay ───── */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;
+    opacity:.06;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* ───── shared layout ───── */
+  .wrap{max-width:1440px;margin:0 auto;padding:0 56px}
+  @media(max-width:780px){.wrap{padding:0 22px}}
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--mute);
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .eyebrow .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--steel);
+    box-shadow:0 0 0 4px rgba(58,90,134,.15);
+  }
+  .rule{
+    height:1px;background:var(--line);width:100%;
+  }
+
+  /* ───── nav ───── */
+  nav.top{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    background:linear-gradient(to bottom, rgba(10,10,10,.65), rgba(10,10,10,.35));
+    border-bottom:1px solid var(--line);
+  }
+  nav.top .row{
+    display:flex;align-items:center;justify-content:space-between;
+    height:64px;
+  }
+  .brand{
+    font-family:var(--display);
+    font-size:24px;
+    letter-spacing:.04em;
+    display:flex;align-items:baseline;gap:8px;
+  }
+  .brand .mark{
+    font-family:var(--sans);
+    font-weight:600;
+    letter-spacing:.32em;
+    font-size:13px;
+    border:1px solid var(--line);
+    padding:4px 8px 3px;
+    border-radius:2px;
+    margin-right:4px;
+  }
+  .brand em{font-style:italic;color:var(--mute);font-size:14px;font-family:var(--display)}
+  .nav-links{display:flex;gap:34px;font-size:13px;letter-spacing:.04em}
+  .nav-links a{color:var(--mute);transition:color .25s}
+  .nav-links a:hover{color:var(--ivory)}
+  .nav-cta{
+    border:1px solid var(--ivory);
+    color:var(--ivory);
+    padding:9px 16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    background:transparent;
+    border-radius:1px;
+    transition:background .25s,color .25s;
+  }
+  .nav-cta:hover{background:var(--ivory);color:var(--ink)}
+  @media(max-width:780px){.nav-links{display:none}}
+
+  /* ───── hero ───── */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    padding-top:120px;
+    padding-bottom:80px;
+    overflow:hidden;
+    display:flex;flex-direction:column;justify-content:flex-end;
+  }
+  .hero-bg{
+    position:absolute;inset:0;z-index:0;
+    background:var(--ink);
+  }
+  .hero-img{
+    position:absolute;inset:0;z-index:0;
+    background-image:url('https://images.unsplash.com/photo-1555215695-3004980ad54e?w=2000&q=80&auto=format&fit=crop');
+    background-size:cover;
+    background-position:center 60%;
+    filter:grayscale(.15) contrast(1.05) brightness(.65);
+    opacity:.85;
+  }
+  .hero-img::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(10,10,10,.55) 0%, rgba(10,10,10,.2) 30%, rgba(10,10,10,.55) 70%, rgba(10,10,10,.95) 100%),
+      linear-gradient(90deg, rgba(10,10,10,.85) 0%, rgba(10,10,10,.25) 50%, rgba(11,26,46,.5) 100%),
+      radial-gradient(ellipse 50% 30% at 30% 80%, rgba(58,90,134,.18) 0%, transparent 70%);
+  }
+  /* faint grid */
+  .hero-bg::after{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(to right, rgba(245,244,240,.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(245,244,240,.04) 1px, transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(ellipse 70% 60% at 50% 50%, black 30%, transparent 80%);
+  }
+  .hero .wrap{position:relative;z-index:2}
+  .hero-meta{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    margin-bottom:48px;gap:40px;flex-wrap:wrap;
+  }
+  .hero-meta .left{display:flex;flex-direction:column;gap:10px;max-width:520px}
+  .hero-meta .right{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    color:var(--mute);text-align:right;line-height:1.9;
+  }
+  h1.display{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(54px, 11vw, 168px);
+    line-height:.92;
+    letter-spacing:-.02em;
+    margin:0;
+    color:var(--ivory);
+  }
+  h1.display em{font-style:italic;color:#cdd5e0}
+  .hero-foot{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr 1fr;
+    gap:0;
+    border-top:1px solid var(--line);
+    margin-top:56px;padding-top:24px;
+  }
+  .hero-foot .cell{padding-right:24px}
+  .hero-foot .k{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--mute);margin-bottom:6px;
+  }
+  .hero-foot .v{
+    font-family:var(--display);font-size:22px;letter-spacing:.01em;color:var(--ivory);
+  }
+  .hero-foot .v em{font-style:italic;color:#a8b4c5}
+  @media(max-width:780px){
+    .hero-foot{grid-template-columns:1fr 1fr;row-gap:18px}
+    .hero-foot .cell:nth-child(-n+2){border-bottom:1px solid var(--line);padding-bottom:18px}
+  }
+
+  /* CTA primary */
+  .cta-primary{
+    display:inline-flex;align-items:center;gap:14px;
+    background:var(--ivory);color:var(--ink);
+    padding:18px 26px;
+    font-family:var(--sans);font-weight:500;font-size:13px;
+    letter-spacing:.16em;text-transform:uppercase;
+    border:0;border-radius:1px;
+    transition:transform .3s, background .3s;
+  }
+  .cta-primary:hover{background:#fff;transform:translateY(-2px)}
+  .cta-primary .arrow{
+    display:inline-block;transition:transform .3s;
+  }
+  .cta-primary:hover .arrow{transform:translateX(4px)}
+
+  .cta-ghost{
+    display:inline-flex;align-items:center;gap:12px;
+    color:var(--ivory);
+    padding:16px 0;
+    font-family:var(--sans);font-weight:500;font-size:13px;
+    letter-spacing:.14em;text-transform:uppercase;
+    border:0;background:transparent;
+    border-bottom:1px solid var(--ivory);
+    transition:color .25s,border-color .25s;
+  }
+  .cta-ghost:hover{color:#cdd5e0;border-color:#cdd5e0}
+
+  /* ───── ticker / running line ───── */
+  .ticker{
+    overflow:hidden;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:18px 0;
+    background:var(--ink);
+  }
+  .ticker-track{
+    display:flex;gap:60px;
+    animation:slide 50s linear infinite;
+    width:max-content;
+  }
+  .ticker-track span{
+    font-family:var(--display);font-style:italic;font-size:32px;
+    color:var(--ivory);white-space:nowrap;
+  }
+  .ticker-track span::after{
+    content:"✦";display:inline-block;margin-left:60px;color:var(--steel);
+    font-style:normal;
+  }
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ───── à propos ───── */
+  section{padding:140px 0;position:relative}
+  .section-head{
+    display:grid;grid-template-columns:1fr 2fr;gap:60px;
+    align-items:end;margin-bottom:80px;
+  }
+  .section-head h2{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(40px, 6vw, 84px);
+    line-height:1;
+    letter-spacing:-.015em;
+    margin:0;
+    color:var(--ivory);
+  }
+  .section-head h2 em{font-style:italic;color:#a8b4c5}
+  .section-head .meta{
+    display:flex;flex-direction:column;gap:14px;
+  }
+  @media(max-width:780px){
+    .section-head{grid-template-columns:1fr;gap:24px}
+    section{padding:80px 0}
+  }
+
+  .about-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;
+  }
+  @media(max-width:980px){.about-grid{grid-template-columns:1fr;gap:40px}}
+  .about-text p{
+    font-size:18px;line-height:1.65;color:#d4d8de;margin:0 0 22px;max-width:54ch;
+    text-wrap:pretty;
+  }
+  .about-text p .lead{
+    font-family:var(--display);font-size:28px;font-style:italic;color:var(--ivory);
+  }
+  .about-quote{
+    border-left:1px solid var(--steel);padding:0 0 0 28px;margin-top:40px;
+    font-family:var(--display);font-style:italic;font-size:22px;line-height:1.4;
+    color:#cdd5e0;
+  }
+  .about-quote .sig{
+    display:block;margin-top:14px;font-family:var(--mono);font-style:normal;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);
+  }
+
+  .about-vis{
+    position:relative;aspect-ratio:4/5;
+    background:#0b1a2e;
+    border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .about-vis img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:grayscale(.1) contrast(1.05) brightness(.85);
+  }
+  .about-vis::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg, transparent 40%, rgba(10,10,10,.6) 100%);
+    pointer-events:none;
+  }
+  .about-vis .ph-label{
+    position:absolute;left:20px;bottom:20px;z-index:2;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ivory);
+  }
+  .about-vis .ph-corner{
+    position:absolute;top:20px;right:20px;z-index:2;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ivory);
+  }
+
+  .about-stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+    margin-top:60px;border-top:1px solid var(--line);
+  }
+  .about-stats .cell{
+    padding:30px 24px 0 0;border-right:1px solid var(--line);
+  }
+  .about-stats .cell:last-child{border-right:0;padding-right:0}
+  .about-stats .num{
+    font-family:var(--display);font-size:56px;line-height:1;color:var(--ivory);
+  }
+  .about-stats .num em{font-style:italic;color:var(--steel)}
+  .about-stats .lbl{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--mute);margin-top:10px;
+  }
+  @media(max-width:780px){
+    .about-stats{grid-template-columns:1fr 1fr}
+    .about-stats .cell:nth-child(2){border-right:0}
+    .about-stats .cell:nth-child(3){grid-column:1/-1;border-top:1px solid var(--line);margin-top:0}
+  }
+
+  /* ───── valeurs ───── */
+  .values-block{background:var(--night);color:var(--ivory)}
+  .values-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border-top:1px solid var(--line);
+  }
+  .value-cell{
+    padding:46px 30px 46px 0;
+    border-right:1px solid var(--line);
+    display:flex;flex-direction:column;gap:14px;
+    transition:background .35s;
+  }
+  .value-cell:last-child{border-right:0}
+  .value-cell:hover{background:rgba(58,90,134,.08)}
+  .value-cell .num{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--steel);
+  }
+  .value-cell h3{
+    font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1;
+    margin:0;letter-spacing:-.005em;
+  }
+  .value-cell h3 em{font-style:italic;color:#a8b4c5}
+  .value-cell p{
+    font-size:14.5px;line-height:1.6;color:#c2c8d2;margin:0;text-wrap:pretty;
+  }
+  @media(max-width:980px){
+    .values-grid{grid-template-columns:1fr 1fr}
+    .value-cell:nth-child(2n){border-right:0}
+    .value-cell{padding:32px 22px 32px 0}
+  }
+  @media(max-width:600px){
+    .values-grid{grid-template-columns:1fr}
+    .value-cell{border-right:0;border-bottom:1px solid var(--line)}
+  }
+
+  /* ───── services ───── */
+  .services-list{
+    border-top:1px solid var(--line);
+  }
+  .service-row{
+    display:grid;
+    grid-template-columns:60px 80px 1.4fr 2fr 1fr 80px;
+    gap:32px;align-items:center;
+    padding:22px 0;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    transition:padding .3s, background .3s;
+  }
+  .service-row:hover{padding-left:14px}
+  .service-row:hover{background:linear-gradient(to right, rgba(58,90,134,.06), transparent 60%)}
+  .service-row .num{
+    font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mute);
+  }
+  .service-row .thumb{
+    width:80px;height:60px;
+    background-size:cover;background-position:center;
+    filter:grayscale(.2) contrast(1.05) brightness(.9);
+    border:1px solid var(--line);
+  }
+  .service-row .title{
+    font-family:var(--display);font-size:32px;line-height:1.05;color:var(--ivory);
+  }
+  .service-row .title em{font-style:italic;color:#a8b4c5}
+  .service-row .desc{font-size:14px;color:#bcc3cd;line-height:1.55;text-wrap:pretty}
+  .service-row .dur{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--mute);text-align:right;
+  }
+  .service-row .arrow{
+    font-family:var(--display);font-size:24px;color:var(--ivory);text-align:right;
+    transition:transform .3s;
+  }
+  .service-row:hover .arrow{transform:translateX(8px)}
+  @media(max-width:880px){
+    .service-row{grid-template-columns:40px 60px 1fr 40px;gap:14px}
+    .service-row .desc{grid-column:2 / -1;font-size:13px}
+    .service-row .dur{display:none}
+    .service-row .title{font-size:24px}
+    .service-row .thumb{width:60px;height:46px}
+  }
+
+  /* ───── full-bleed gallery break ───── */
+  .gallery-break{
+    position:relative;height:78vh;min-height:520px;
+    overflow:hidden;
+    background:#000;
+  }
+  .gallery-break img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:grayscale(.1) contrast(1.1) brightness(.78);
+  }
+  .gallery-break::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(180deg, rgba(10,10,10,.55) 0%, transparent 25%, transparent 70%, rgba(10,10,10,.95) 100%),
+      linear-gradient(90deg, rgba(10,10,10,.6) 0%, transparent 50%);
+  }
+  .gallery-break .gb-inner{
+    position:absolute;inset:0;z-index:2;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:80px 56px;
+  }
+  @media(max-width:780px){.gallery-break .gb-inner{padding:48px 22px}}
+  .gallery-break .top-row{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    color:var(--ivory);
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+  .gallery-break h2.bigline{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(48px, 9vw, 130px);
+    line-height:.95;letter-spacing:-.02em;
+    color:var(--ivory);max-width:14ch;margin:0;
+  }
+  .gallery-break h2.bigline em{font-style:italic;color:#a8b4c5}
+  .gallery-break .corners{
+    display:flex;justify-content:space-between;
+    color:var(--ivory);
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;
+  }
+
+  /* ───── pricing ───── */
+  .pricing-block{background:var(--paper);color:var(--ink)}
+  .pricing-block .eyebrow{color:var(--mute-dark)}
+  .pricing-block .eyebrow .dot{box-shadow:0 0 0 4px rgba(58,90,134,.12)}
+  .pricing-block .section-head h2{color:var(--ink)}
+  .pricing-block .section-head h2 em{color:var(--steel)}
+  .pricing-block .section-head .meta p{color:var(--mute-dark)}
+  .pricing-block .rule{background:var(--line-dark)}
+
+  .pricing-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+    border-top:1px solid var(--line-dark);
+    border-left:1px solid var(--line-dark);
+  }
+  .price-card{
+    border-right:1px solid var(--line-dark);
+    border-bottom:1px solid var(--line-dark);
+    padding:36px 28px 32px;
+    display:flex;flex-direction:column;gap:18px;
+    background:var(--paper);
+    position:relative;
+    transition:background .3s;
+  }
+  .price-card:hover{background:#fff}
+  .price-card.featured{
+    background:var(--ink);color:var(--ivory);
+  }
+  .price-card.featured:hover{background:var(--ink)}
+  .price-card .tag{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--mute-dark);
+  }
+  .price-card.featured .tag{color:#9aa6ba}
+  .price-card .badge{
+    position:absolute;top:14px;right:14px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--ink);background:var(--ivory);
+    padding:4px 8px;border-radius:1px;
+  }
+  .price-card.featured .badge{background:var(--steel);color:var(--ivory)}
+  .price-card h3{
+    font-family:var(--display);font-weight:400;font-size:42px;line-height:1;margin:0;
+    letter-spacing:-.01em;
+  }
+  .price-card h3 em{font-style:italic;color:var(--steel)}
+  .price-card.featured h3 em{color:#a8b4c5}
+  .price-card .price{
+    display:flex;align-items:baseline;gap:6px;margin-top:4px;
+    font-family:var(--display);
+  }
+  .price-card .price .from{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--mute-dark);
+  }
+  .price-card.featured .price .from{color:#9aa6ba}
+  .price-card .price .num{font-size:60px;line-height:1;letter-spacing:-.02em}
+  .price-card .price .cur{font-size:22px;color:var(--mute-dark);margin-left:-2px}
+  .price-card.featured .price .cur{color:#9aa6ba}
+  .price-card .desc{font-size:13.5px;line-height:1.55;color:#3a3a3a;text-wrap:pretty;margin:0}
+  .price-card.featured .desc{color:#bcc3cd}
+  .price-card .feats{
+    list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:10px;
+    border-top:1px solid var(--line-dark);padding-top:18px;
+  }
+  .price-card.featured .feats{border-top-color:var(--line)}
+  .price-card .feats li{
+    font-size:13px;line-height:1.5;color:#222;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .price-card.featured .feats li{color:#dde2e9}
+  .price-card .feats li::before{
+    content:"";width:6px;height:1px;background:var(--ink);margin-top:10px;flex-shrink:0;
+  }
+  .price-card.featured .feats li::before{background:var(--steel);width:8px}
+  .price-card .duration{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--mute-dark);margin-top:auto;
+  }
+  .price-card.featured .duration{color:#9aa6ba}
+  .price-card .pick{
+    margin-top:14px;
+    background:var(--ink);color:var(--ivory);
+    border:1px solid var(--ink);
+    padding:14px 16px;
+    font-family:var(--sans);font-weight:500;font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;
+    transition:background .25s,color .25s;
+  }
+  .price-card .pick:hover{background:var(--night);border-color:var(--night)}
+  .price-card.featured .pick{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
+  .price-card.featured .pick:hover{background:#fff}
+
+  @media(max-width:1080px){
+    .pricing-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:600px){
+    .pricing-grid{grid-template-columns:1fr}
+  }
+
+  .pricing-extras{
+    margin-top:60px;
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;
+    border:1px solid var(--line-dark);
+  }
+  .pricing-extras .ex{
+    padding:26px 28px;border-right:1px solid var(--line-dark);
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .pricing-extras .ex:last-child{border-right:0}
+  .pricing-extras .ex .name{
+    font-family:var(--display);font-size:22px;color:var(--ink);
+  }
+  .pricing-extras .ex .name em{font-style:italic;color:var(--steel)}
+  .pricing-extras .ex .price{
+    font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--ink);
+  }
+  .pricing-extras .ex .note{font-size:13px;color:var(--mute-dark);text-wrap:pretty}
+  @media(max-width:780px){
+    .pricing-extras{grid-template-columns:1fr}
+    .pricing-extras .ex{border-right:0;border-bottom:1px solid var(--line-dark)}
+    .pricing-extras .ex:last-child{border-bottom:0}
+  }
+
+  /* ───── contact ───── */
+  .contact-block{
+    background:var(--ink);color:var(--ivory);
+    position:relative;overflow:hidden;
+  }
+  .contact-block::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse 40% 60% at 80% 50%, rgba(58,90,134,.15) 0%, transparent 70%);
+    pointer-events:none;
+  }
+  .contact-grid{
+    display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:start;
+    position:relative;z-index:1;
+  }
+  @media(max-width:980px){.contact-grid{grid-template-columns:1fr;gap:48px}}
+
+  .offer-card{
+    border:1px solid var(--line);
+    padding:40px 36px;
+    background:linear-gradient(180deg, rgba(11,26,46,.4) 0%, transparent 100%);
+    position:relative;
+  }
+  .offer-card .stamp{
+    position:absolute;top:20px;right:20px;
+    width:90px;height:90px;border:1px solid var(--steel);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:var(--mono);font-size:9px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--steel);line-height:1.4;
+    transform:rotate(-8deg);
+  }
+  .offer-card h3{
+    font-family:var(--display);font-weight:400;font-size:48px;line-height:1.05;
+    margin:24px 0 14px;letter-spacing:-.01em;
+  }
+  .offer-card h3 em{font-style:italic;color:#a8b4c5}
+  .offer-card .lead{
+    font-size:16px;color:#c2c8d2;line-height:1.55;text-wrap:pretty;margin:0 0 26px;
+  }
+  .offer-perks{
+    list-style:none;padding:0;margin:0 0 28px;
+    display:flex;flex-direction:column;gap:12px;
+    border-top:1px solid var(--line);padding-top:22px;
+  }
+  .offer-perks li{
+    display:flex;justify-content:space-between;align-items:baseline;gap:14px;
+    font-size:14px;color:#dde2e9;
+  }
+  .offer-perks li .k{flex:1}
+  .offer-perks li .v{
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--steel);
+    text-transform:uppercase;
+  }
+
+  /* form */
+  form.book{
+    display:flex;flex-direction:column;gap:20px;
+  }
+  form.book .field{display:flex;flex-direction:column;gap:8px}
+  form.book label{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--mute);
+  }
+  form.book input,form.book select,form.book textarea{
+    font:inherit;font-size:15px;color:var(--ivory);
+    background:transparent;
+    border:0;border-bottom:1px solid var(--line);
+    padding:10px 0;outline:none;
+    transition:border-color .25s;
+    font-family:var(--sans);
+  }
+  form.book input:focus,form.book select:focus,form.book textarea:focus{
+    border-bottom-color:var(--ivory);
+  }
+  form.book input::placeholder,form.book textarea::placeholder{color:rgba(245,244,240,.32)}
+  form.book select{
+    appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%23f5f4f0' fill='none' stroke-width='1'/></svg>");
+    background-repeat:no-repeat;background-position:right 4px center;background-size:12px;
+    padding-right:24px;
+  }
+  form.book select option{background:var(--ink);color:var(--ivory)}
+  form.book textarea{resize:none;min-height:80px}
+  form.book .row2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media(max-width:600px){form.book .row2{grid-template-columns:1fr}}
+  form.book .submit-row{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    margin-top:8px;
+  }
+  form.book .legal{
+    font-size:11.5px;color:var(--mute);max-width:38ch;line-height:1.5;
+  }
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%, 100px);
+    background:var(--ivory);color:var(--ink);padding:14px 22px;
+    font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.08em;
+    text-transform:uppercase;border-radius:1px;
+    transition:transform .4s cubic-bezier(.2,.8,.2,1);
+    z-index:200;pointer-events:none;
+  }
+  .toast.on{transform:translate(-50%, 0)}
+
+  .contact-direct{
+    display:flex;flex-direction:column;gap:24px;margin-top:40px;
+    padding-top:40px;border-top:1px solid var(--line);
+  }
+  .contact-direct .item{
+    display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:baseline;
+  }
+  .contact-direct .item .k{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--mute);
+  }
+  .contact-direct .item .v{
+    font-family:var(--display);font-size:22px;color:var(--ivory);line-height:1.2;
+  }
+  .contact-direct .item .v em{font-style:italic;color:#a8b4c5}
+
+  /* ───── footer ───── */
+  footer{
+    background:var(--ink);color:var(--ivory);
+    border-top:1px solid var(--line);
+    padding:80px 0 32px;
+  }
+  .footer-grid{
+    display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;
+    margin-bottom:80px;
+  }
+  @media(max-width:880px){.footer-grid{grid-template-columns:1fr 1fr;gap:40px}}
+  .footer-brand .brand{font-size:36px}
+  .footer-brand p{font-size:14px;color:#bcc3cd;line-height:1.55;max-width:34ch;margin-top:18px}
+  .footer-col h4{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--mute);margin:0 0 18px;font-weight:500;
+  }
+  .footer-col ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .footer-col a{font-size:14px;color:#dde2e9;transition:color .2s}
+  .footer-col a:hover{color:var(--ivory)}
+  .footer-bottom{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+    border-top:1px solid var(--line);padding-top:26px;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--mute);
+  }
+  .footer-mega{
+    font-family:var(--display);
+    font-size:clamp(80px, 18vw, 280px);
+    line-height:.85;letter-spacing:-.04em;
+    color:var(--ivory);
+    margin:40px 0 60px;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .footer-mega em{font-style:italic;color:#3a5a86}
+
+  /* ───── reveal animation ───── */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
+  .reveal.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- ───── nav ───── -->
+<nav class="top">
+  <div class="wrap">
+    <div class="row">
+      <a href="#" class="brand">
+        <span class="mark">CLEM</span>
+        <em>détailing</em>
+      </a>
+      <div class="nav-links">
+        <a href="#about">À propos</a>
+        <a href="#values">Valeurs</a>
+        <a href="#services">Services</a>
+        <a href="#pricing">Tarifs</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <button class="nav-cta" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Réserver</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ───── hero ───── -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-img"></div>
+  <div class="wrap">
+    <div class="hero-meta">
+      <div class="left">
+        <span class="eyebrow"><span class="dot"></span>Détailing automobile · Atelier mobile · Île-de-France</span>
+      </div>
+      <div class="right">
+        N°01 / Manifeste<br/>
+        Saison MMXXVI<br/>
+        Établi à Paris
+      </div>
+    </div>
+
+    <h1 class="display">L'éclat<br/><em>retrouvé</em>, ligne<br/>après ligne.</h1>
+
+    <div class="hero-foot">
+      <div class="cell">
+        <div class="k">Approche</div>
+        <div class="v">Précision <em>allemande</em></div>
+      </div>
+      <div class="cell">
+        <div class="k">Produits</div>
+        <div class="v">pH neutre, <em>sans contact</em></div>
+      </div>
+      <div class="cell">
+        <div class="k">Atelier</div>
+        <div class="v">Mobile <em>ou</em> sur site</div>
+      </div>
+      <div class="cell" style="display:flex;align-items:flex-end;justify-content:flex-end">
+        <button class="cta-primary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+          Prendre rendez‑vous <span class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ───── ticker ───── -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>Lavage sans contact</span>
+    <span>Décontamination</span>
+    <span>Polissage</span>
+    <span>Protection céramique</span>
+    <span>Rénovation cuir</span>
+    <span>Soin des jantes</span>
+    <span>Pressing intérieur</span>
+    <span>Lavage sans contact</span>
+    <span>Décontamination</span>
+    <span>Polissage</span>
+    <span>Protection céramique</span>
+    <span>Rénovation cuir</span>
+    <span>Soin des jantes</span>
+    <span>Pressing intérieur</span>
+  </div>
+</div>
+
+<!-- ───── à propos ───── -->
+<section id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>La <em>maison</em><br/>CLEM.</h2>
+      <div class="meta">
+        <span class="eyebrow"><span class="dot"></span>Chapitre 01 — À propos</span>
+        <p style="color:#bcc3cd;max-width:50ch;margin:0;font-size:15px;line-height:1.6;text-wrap:pretty">
+          Un atelier de détailing fondé par un passionné, pour les conducteurs qui voient
+          dans leur voiture autre chose qu'un simple objet. Une mécanique, une silhouette,
+          un soin.
+        </p>
+      </div>
+    </div>
+
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <p>
+          <span class="lead">CLEM est né d'une obsession.</span>
+          Celle d'une carrosserie nettoyée à la main, d'un cuir qui sent à nouveau le neuf,
+          d'un noir qui redevient profond après chaque passage de microfibre.
+          Nous ne lavons pas des voitures&nbsp;: nous les <em>relevons</em>.
+        </p>
+        <p>
+          Chaque prestation est exécutée par un seul technicien — du premier rinçage
+          au dernier polissage — pour garantir une cohérence parfaite. Nous travaillons
+          en méthode deux seaux, sur portique de mousse contact‑less, avec une trentaine
+          de produits sélectionnés un par un.
+        </p>
+        <p>
+          Notre mètre‑étalon&nbsp;? Une routière allemande sortie de concession. À ce niveau
+          d'exigence, on ne tolère ni hologramme, ni traînée, ni odeur résiduelle.
+        </p>
+
+        <div class="about-quote">
+          « Une voiture bien entretenue se conduit autrement. C'est cette sensation que
+          l'on rend à nos clients, à chaque rendez‑vous. »
+          <span class="sig">— Clément, fondateur</span>
+        </div>
+      </div>
+
+      <div class="about-vis">
+        <div class="ph-corner">FIG. 01 — Atelier</div>
+        <img src="https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=1200&q=80&auto=format&fit=crop" alt="Détailing en cours" />
+        <div class="ph-label">Polissage manuel — atelier CLEM</div>
+      </div>
+    </div>
+
+    <div class="about-stats reveal">
+      <div class="cell">
+        <div class="num"><em>+</em>800</div>
+        <div class="lbl">Véhicules traités</div>
+      </div>
+      <div class="cell">
+        <div class="num">4,9<em>/5</em></div>
+        <div class="lbl">Note clientèle</div>
+      </div>
+      <div class="cell">
+        <div class="num"><em>1</em> seul</div>
+        <div class="lbl">Technicien par véhicule</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── valeurs ───── -->
+<section id="values" class="values-block">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2><em>Quatre</em><br/>principes.</h2>
+      <div class="meta">
+        <span class="eyebrow"><span class="dot"></span>Chapitre 02 — Valeurs</span>
+        <p style="color:#bcc3cd;max-width:50ch;margin:0;font-size:15px;line-height:1.6;text-wrap:pretty">
+          Ce qui guide chaque geste, du brief client à la livraison du véhicule.
+          Quatre engagements, sans concessions.
+        </p>
+      </div>
+    </div>
+
+    <div class="values-grid reveal">
+      <div class="value-cell">
+        <div class="num">— 01</div>
+        <h3>Geste <em>artisanal</em></h3>
+        <p>Aucune machine ne touche votre carrosserie sans qu'une main n'ait préparé le terrain. Lavage en méthode deux seaux, microfibres dédiées par zone, séchage sans pression.</p>
+      </div>
+      <div class="value-cell">
+        <div class="num">— 02</div>
+        <h3>Matériaux <em>nobles</em></h3>
+        <p>Shampoings pH neutre, cires de carnauba, scellants céramiques, cuirs traités à la main. Nous ne croyons ni au tout-en-un, ni aux produits multi-surfaces.</p>
+      </div>
+      <div class="value-cell">
+        <div class="num">— 03</div>
+        <h3>Précision <em>mesurée</em></h3>
+        <p>Chaque étape est minutée, chaque polish jaugé en microns. Les retouches sont annoncées avant l'intervention, jamais découvertes à la facture.</p>
+      </div>
+      <div class="value-cell">
+        <div class="num">— 04</div>
+        <h3>Respect <em>du véhicule</em></h3>
+        <p>Aucun produit agressif sur les plastiques, aucun jet à pression sur les joints, aucune brosse rotative. Votre voiture repart comme elle a été conçue.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── services ───── -->
+<section id="services" class="values-block" style="padding-top:0">
+  <div class="wrap">
+    <div class="section-head reveal" style="margin-top:0">
+      <h2>Le <em>répertoire</em><br/>des services.</h2>
+      <div class="meta">
+        <span class="eyebrow"><span class="dot"></span>Chapitre 03 — Prestations</span>
+        <p style="color:#bcc3cd;max-width:50ch;margin:0;font-size:15px;line-height:1.6;text-wrap:pretty">
+          Sept gestes essentiels, à combiner librement ou à intégrer dans nos forfaits
+          détaillés plus bas.
+        </p>
+      </div>
+    </div>
+
+    <div class="services-list reveal">
+      <div class="service-row">
+        <div class="num">01</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Lavage <em>extérieur</em></div>
+        <div class="desc">Prélavage actif, mousse contact-less, rinçage déminéralisé, séchage à la microfibre. Carrosserie, vitres, baies.</div>
+        <div class="dur">≈ 1h30</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="service-row">
+        <div class="num">02</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Pressing <em>intérieur</em></div>
+        <div class="desc">Aspiration profonde, injection-extraction des sièges et tapis, soin tableau de bord, traitement antibactérien.</div>
+        <div class="dur">≈ 2h00</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="service-row">
+        <div class="num">03</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1611016186353-9af58c69a533?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Soin des <em>jantes</em> & freins</div>
+        <div class="desc">Décontamination ferreuse, brossage manuel des barillets, traitement haute température, protection scellante.</div>
+        <div class="dur">≈ 1h00</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="service-row">
+        <div class="num">04</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1607860108855-64acf2078ed9?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Polissage <em>de carrosserie</em></div>
+        <div class="desc">Décontamination chimique & mécanique à l'argile, polissage rotatif en deux passes, suppression hologrammes et micro-rayures.</div>
+        <div class="dur">≈ 4h00</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="service-row">
+        <div class="num">05</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Protection <em>céramique</em></div>
+        <div class="desc">Traitement 9H grade pro, durabilité 24 à 36 mois, hydrophobie élevée, brillance miroir longue tenue.</div>
+        <div class="dur">≈ 1 jour</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="service-row">
+        <div class="num">06</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1542362567-b07e54358753?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Rénovation <em>cuir & sellerie</em></div>
+        <div class="desc">Nettoyage ciblé, nourrissage, retouche colorimétrique sur usures et patines, traitement anti-UV.</div>
+        <div class="dur">≈ 2h30</div>
+        <div class="arrow">→</div>
+      </div>
+      <div class="service-row">
+        <div class="num">07</div>
+        <div class="thumb" style="background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=400&q=80&auto=format&fit=crop')"></div>
+        <div class="title">Restauration <em>optiques</em> & chromes</div>
+        <div class="desc">Polissage des phares jaunis, retrait des oxydations, scellement protecteur. Soin chromes et inox.</div>
+        <div class="dur">≈ 1h30</div>
+        <div class="arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── gallery break ───── -->
+<section class="gallery-break">
+  <img src="https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?w=2200&q=80&auto=format&fit=crop" alt="Détail carrosserie sombre" />
+  <div class="gb-inner">
+    <div class="top-row">
+      <span>Atelier — Boulogne‑Billancourt</span>
+      <span>N° 04 / Galerie</span>
+    </div>
+    <h2 class="bigline">Le soin <em>se voit</em><br/>dans les reflets.</h2>
+    <div class="corners">
+      <span>FIG. 02 — Polissage en deux passes</span>
+      <span>50.0 / 50.0</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───── pricing ───── -->
+<section id="pricing" class="pricing-block">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2>Quatre <em>niveaux</em><br/>de soin.</h2>
+      <div class="meta">
+        <span class="eyebrow"><span class="dot"></span>Chapitre 04 — Forfaits</span>
+        <p style="margin:0;font-size:15px;line-height:1.6;text-wrap:pretty">
+          Du soin courant au programme complet. Tarifs indicatifs pour citadine ou berline ;
+          majoration douce pour SUV, break ou véhicules très salis.
+        </p>
+      </div>
+    </div>
+
+    <div class="pricing-grid reveal">
+      <article class="price-card">
+        <div class="tag">Forfait — 01</div>
+        <h3>Essentiel</h3>
+        <div class="price">
+          <span class="from">à partir de</span>
+        </div>
+        <div class="price">
+          <span class="num">79</span><span class="cur">€</span>
+        </div>
+        <p class="desc">Le rendez‑vous d'entretien. Pour garder une voiture nette, chaque mois, sans concession sur le geste.</p>
+        <ul class="feats">
+          <li>Lavage extérieur sans contact</li>
+          <li>Séchage microfibre</li>
+          <li>Aspiration habitacle complète</li>
+          <li>Vitres et seuils de portes</li>
+          <li>Soin pneus & jantes (passage rapide)</li>
+        </ul>
+        <div class="duration">Durée ≈ 1h30</div>
+        <button class="pick" onclick="selectPlan('Essentiel')">Choisir ce forfait</button>
+      </article>
+
+      <article class="price-card">
+        <div class="tag">Forfait — 02</div>
+        <h3>Signature</h3>
+        <div class="price">
+          <span class="from">à partir de</span>
+        </div>
+        <div class="price">
+          <span class="num">169</span><span class="cur">€</span>
+        </div>
+        <p class="desc">Le standard CLEM. Intérieur et extérieur traités en profondeur, finition cire de protection longue tenue.</p>
+        <ul class="feats">
+          <li>Tout le forfait Essentiel</li>
+          <li>Pressing partiel intérieur</li>
+          <li>Décontamination ferreuse jantes</li>
+          <li>Tableau de bord & plastiques</li>
+          <li>Cire de carnauba (3 mois)</li>
+        </ul>
+        <div class="duration">Durée ≈ 3h30</div>
+        <button class="pick" onclick="selectPlan('Signature')">Choisir ce forfait</button>
+      </article>
+
+      <article class="price-card featured">
+        <div class="badge">Le plus choisi</div>
+        <div class="tag">Forfait — 03</div>
+        <h3>Excellence</h3>
+        <div class="price">
+          <span class="from">à partir de</span>
+        </div>
+        <div class="price">
+          <span class="num">349</span><span class="cur">€</span>
+        </div>
+        <p class="desc">Le retour à neuf. Polissage rotatif une passe, intérieur traité comme une cabine de luxe.</p>
+        <ul class="feats">
+          <li>Tout le forfait Signature</li>
+          <li>Polissage 1 passe (hologrammes)</li>
+          <li>Pressing intégral, injection-extraction</li>
+          <li>Nourrissage cuir & plastiques nobles</li>
+          <li>Scellant hybride 6 mois</li>
+        </ul>
+        <div class="duration">Durée ≈ 6h00</div>
+        <button class="pick" onclick="selectPlan('Excellence')">Choisir ce forfait</button>
+      </article>
+
+      <article class="price-card">
+        <div class="tag">Forfait — 04</div>
+        <h3>Prestige</h3>
+        <div class="price">
+          <span class="from">à partir de</span>
+        </div>
+        <div class="price">
+          <span class="num">890</span><span class="cur">€</span>
+        </div>
+        <p class="desc">Le programme complet. Polissage deux passes, protection céramique 9H, finitions sur mesure.</p>
+        <ul class="feats">
+          <li>Tout le forfait Excellence</li>
+          <li>Polissage 2 passes correctives</li>
+          <li>Céramique 9H (24–36 mois)</li>
+          <li>Rénovation optiques incluse</li>
+          <li>Suivi & contrôle 30 jours offert</li>
+        </ul>
+        <div class="duration">Durée ≈ 1 à 2 jours</div>
+        <button class="pick" onclick="selectPlan('Prestige')">Choisir ce forfait</button>
+      </article>
+    </div>
+
+    <div class="pricing-extras reveal">
+      <div class="ex">
+        <div class="name">Option <em>jantes déposées</em></div>
+        <div class="price">+ 90 €</div>
+        <div class="note">Détailing complet jantes côté intérieur, à ajouter à tout forfait.</div>
+      </div>
+      <div class="ex">
+        <div class="name">Option <em>moteur</em></div>
+        <div class="price">+ 60 €</div>
+        <div class="note">Dégraissage doux et dressing du compartiment moteur.</div>
+      </div>
+      <div class="ex">
+        <div class="name">Option <em>vitres traitées</em></div>
+        <div class="price">+ 45 €</div>
+        <div class="note">Hydrophobe pare-brise, durée 6 mois — visibilité par temps de pluie.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───── contact ───── -->
+<section id="contact" class="contact-block">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2><em>Prenez</em><br/>rendez‑vous.</h2>
+      <div class="meta">
+        <span class="eyebrow"><span class="dot"></span>Chapitre 05 — Contact</span>
+        <p style="color:#bcc3cd;max-width:50ch;margin:0;font-size:15px;line-height:1.6;text-wrap:pretty">
+          Décrivez‑nous votre véhicule, votre besoin, votre disponibilité. Nous revenons
+          vers vous sous 24 heures avec un devis exact.
+        </p>
+      </div>
+    </div>
+
+    <div class="contact-grid">
+      <div class="offer-card reveal">
+        <div class="stamp">Offre<br/>de<br/>lancement</div>
+        <span class="eyebrow"><span class="dot"></span>Premiers clients · 2026</span>
+        <h3>−20 %<br/>sur votre <em>premier</em><br/>forfait Signature.</h3>
+        <p class="lead">
+          Pour fêter l'ouverture de l'atelier, nous offrons une remise de bienvenue
+          aux 30 premiers clients réservés avant le 30 juin.
+        </p>
+        <ul class="offer-perks">
+          <li><span class="k">Cire carnauba longue tenue offerte</span><span class="v">incluse</span></li>
+          <li><span class="k">Diagnostic peinture (lecture épaisseur)</span><span class="v">incluse</span></li>
+          <li><span class="k">Carte fidélité — 5e lavage offert</span><span class="v">incluse</span></li>
+          <li><span class="k">Récupération à domicile</span><span class="v">≤ 15 km</span></li>
+        </ul>
+        <span class="eyebrow" style="font-size:10.5px"><span class="dot" style="background:#cdd5e0"></span>Code à mentionner&nbsp;: <strong style="color:var(--ivory);letter-spacing:.18em">CLEM26</strong></span>
+
+        <div class="contact-direct">
+          <div class="item">
+            <span class="k">Téléphone</span>
+            <a class="v" href="tel:+33600000000">06 12 34 56 78</a>
+          </div>
+          <div class="item">
+            <span class="k">Courriel</span>
+            <a class="v" href="mailto:contact@clem-detailing.fr">contact<em>@</em>clem-detailing.fr</a>
+          </div>
+          <div class="item">
+            <span class="k">Atelier</span>
+            <span class="v">14, rue des <em>Voitures</em><br/>92100 Boulogne-Billancourt</span>
+          </div>
+          <div class="item">
+            <span class="k">Horaires</span>
+            <span class="v">Lun. — Sam.<br/>08h<em>–</em>19h</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- form -->
+      <form class="book reveal" onsubmit="handleSubmit(event)">
+        <div class="row2">
+          <div class="field">
+            <label for="f-name">Nom & prénom</label>
+            <input id="f-name" name="name" type="text" placeholder="Clément Dubois" required />
+          </div>
+          <div class="field">
+            <label for="f-phone">Téléphone</label>
+            <input id="f-phone" name="phone" type="tel" placeholder="06 ··· ··· ···" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-email">Adresse e-mail</label>
+          <input id="f-email" name="email" type="email" placeholder="vous@domaine.fr" required />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-vehicle">Véhicule</label>
+            <input id="f-vehicle" name="vehicle" type="text" placeholder="Marque, modèle, année" required />
+          </div>
+          <div class="field">
+            <label for="f-plan">Forfait souhaité</label>
+            <select id="f-plan" name="plan" required>
+              <option value="">— Sélectionnez —</option>
+              <option>Essentiel — 79 €</option>
+              <option>Signature — 169 €</option>
+              <option selected>Excellence — 349 €</option>
+              <option>Prestige — 890 €</option>
+              <option>Sur mesure / autre</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-date">Date souhaitée</label>
+            <input id="f-date" name="date" type="date" />
+          </div>
+          <div class="field">
+            <label for="f-place">Lieu d'intervention</label>
+            <select id="f-place" name="place">
+              <option>À l'atelier — Boulogne</option>
+              <option>À domicile (≤ 15 km)</option>
+              <option>Au bureau / parking</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-msg">Message (optionnel)</label>
+          <textarea id="f-msg" name="msg" rows="3" placeholder="État du véhicule, demandes particulières, code de lancement…"></textarea>
+        </div>
+        <div class="submit-row">
+          <p class="legal">
+            En soumettant ce formulaire, vous acceptez d'être recontacté sous 24h.
+            Aucune donnée n'est cédée à des tiers.
+          </p>
+          <button type="submit" class="cta-primary">Envoyer la demande <span class="arrow">→</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ───── footer ───── -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="brand">
+          <span class="mark">CLEM</span>
+          <em>détailing</em>
+        </a>
+        <p>Atelier de détailing automobile, Île-de-France. Pour celles et ceux qui voient leur voiture comme un objet de mécanique précise.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#about">À propos</a></li>
+          <li><a href="#values">Valeurs</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#pricing">Tarifs</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="tel:+33600000000">06 12 34 56 78</a></li>
+          <li><a href="mailto:contact@clem-detailing.fr">contact@clem-detailing.fr</a></li>
+          <li>14, rue des Voitures</li>
+          <li>92100 Boulogne-Billancourt</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Suivre</h4>
+        <ul>
+          <li><a href="#">Instagram — @clem.detailing</a></li>
+          <li><a href="#">YouTube</a></li>
+          <li><a href="#">Avis Google</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-mega">CLEM <em>·</em> 2026</div>
+
+    <div class="footer-bottom">
+      <span>© 2026 CLEM Détailing — Tous droits réservés</span>
+      <span>SIRET en cours · TVA non applicable, art. 293 B du CGI</span>
+      <span>Mentions légales · Politique de confidentialité</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Demande envoyée — à très vite.</div>
+
+<!-- ───── scripts ───── -->
+<script>
+  // smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id.length > 1) {
+        const t = document.querySelector(id);
+        if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); }
+      }
+    });
+  });
+
+  // reveal on scroll
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // pick a plan -> scroll & set
+  function selectPlan(name) {
+    const sel = document.getElementById('f-plan');
+    if (sel) {
+      [...sel.options].forEach(o => { if (o.text.startsWith(name)) sel.value = o.value || o.text; });
+    }
+    document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+  }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    const t = document.getElementById('toast');
+    t.classList.add('on');
+    setTimeout(() => t.classList.remove('on'), 3000);
+    e.target.reset();
+  }
+</script>
+
+<!-- ───── tweaks ───── -->
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "ambiance": "nuit",
+    "displayFont": "instrument",
+    "accentHue": 230,
+    "grain": true,
+    "tickerSpeed": 60
+  }/*EDITMODE-END*/;
+
+  function TweaksApp() {
+    const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+    React.useEffect(() => {
+      const r = document.documentElement.style;
+      // ambiance
+      const themes = {
+        nuit:   { ink:"#0a0a0a", night:"#0b1a2e", night2:"#0f223d", paper:"#fafaf7", ivory:"#f5f4f0" },
+        acier:  { ink:"#111418", night:"#1a2230", night2:"#1f2a3a", paper:"#eef0f3", ivory:"#f1f3f6" },
+        ivoire: { ink:"#1a1814", night:"#142033", night2:"#1c2a40", paper:"#f7f3ec", ivory:"#fbf8f1" },
+      };
+      const c = themes[t.ambiance] || themes.nuit;
+      r.setProperty('--ink', c.ink);
+      r.setProperty('--night', c.night);
+      r.setProperty('--night-2', c.night2);
+      r.setProperty('--paper', c.paper);
+      r.setProperty('--ivory', c.ivory);
+
+      // accent steel: keep saturation/lightness, vary hue
+      r.setProperty('--steel', `oklch(0.55 0.07 ${t.accentHue})`);
+
+      // display font
+      const fonts = {
+        instrument: `'Instrument Serif', serif`,
+        cormorant:  `'Cormorant Garamond', serif`,
+        manrope:    `'Manrope', sans-serif`,
+      };
+      r.setProperty('--display', fonts[t.displayFont] || fonts.instrument);
+
+      // grain
+      document.body.style.setProperty('--grain-on', t.grain ? '1' : '0');
+      const styleEl = document.getElementById('grain-toggle') || (() => {
+        const s = document.createElement('style'); s.id = 'grain-toggle'; document.head.appendChild(s); return s;
+      })();
+      styleEl.textContent = t.grain ? '' : 'body::before{display:none}';
+
+      // ticker speed
+      document.querySelectorAll('.ticker-track').forEach(el => {
+        el.style.animationDuration = `${t.tickerSpeed}s`;
+      });
+    }, [t]);
+
+    return (
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Ambiance" />
+        <TweakRadio
+          label="Palette"
+          value={t.ambiance}
+          options={['nuit','acier','ivoire']}
+          onChange={(v) => setTweak('ambiance', v)}
+        />
+        <TweakSlider
+          label="Accent (teinte)"
+          value={t.accentHue}
+          min={180} max={280} step={5} unit="°"
+          onChange={(v) => setTweak('accentHue', v)}
+        />
+        <TweakToggle
+          label="Grain photo"
+          value={t.grain}
+          onChange={(v) => setTweak('grain', v)}
+        />
+
+        <TweakSection label="Typographie" />
+        <TweakRadio
+          label="Police titre"
+          value={t.displayFont}
+          options={['instrument','cormorant','manrope']}
+          onChange={(v) => setTweak('displayFont', v)}
+        />
+
+        <TweakSection label="Mouvement" />
+        <TweakSlider
+          label="Vitesse bandeau"
+          value={t.tickerSpeed}
+          min={20} max={120} step={5} unit="s"
+          onChange={(v) => setTweak('tickerSpeed', v)}
+        />
+      </TweaksPanel>
+    );
+  }
+
+  const root = document.createElement('div');
+  document.body.appendChild(root);
+  ReactDOM.createRoot(root).render(<TweaksApp />);
+</script>
+
+</body>
+</html>
